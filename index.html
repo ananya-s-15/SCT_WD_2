@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chronos - Premium Stopwatch Web Application</title>
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-midnight-glow">
+    <!-- Background glowing aesthetics -->
+    <div class="background-decorations">
+        <div class="glow-orb orb-1"></div>
+        <div class="glow-orb orb-2"></div>
+    </div>
+    
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1 class="logo">
+                <i class="fa-solid fa-stopwatch logo-icon"></i>
+                <span class="logo-text">Stopwatch</span>
+            </h1>
+            
+            <div class="header-actions">
+                <div class="theme-selector-container">
+                    <button id="themeToggleBtn" class="action-btn" title="Change Theme" aria-label="Change Theme">
+                        <i class="fa-solid fa-palette"></i>
+                    </button>
+                    <div id="themeDropdown" class="theme-dropdown hidden">
+                        <div class="theme-option active" data-theme="theme-midnight-glow">
+                            <span class="color-preview midnight"></span> Midnight Glow
+                        </div>
+                        <div class="theme-option" data-theme="theme-cyberpunk">
+                            <span class="color-preview cyberpunk"></span> Cyberpunk
+                        </div>
+                        <div class="theme-option" data-theme="theme-sakura">
+                            <span class="color-preview sakura"></span> Sakura Dream
+                        </div>
+                        <div class="theme-option" data-theme="theme-aurora">
+                            <span class="color-preview aurora"></span> Aurora Breeze
+                        </div>
+                        <div class="theme-option" data-theme="theme-sleek-dark">
+                            <span class="color-preview sleek-dark"></span> Slate Minimal
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="shortcutBtn" class="action-btn" title="Keyboard Shortcuts" aria-label="Keyboard Shortcuts">
+                    <i class="fa-solid fa-keyboard"></i>
+                </button>
+                
+                <a href="https://github.com/ananya-s-15/SCT_WD_2" target="_blank" rel="noopener noreferrer" class="action-btn" title="GitHub Repository" aria-label="GitHub Repository">
+                    <i class="fa-brands fa-github"></i>
+                </a>
+            </div>
+        </header>
+        
+        <!-- Main Layout -->
+        <main class="app-main">
+            <!-- Left Panel: Timer Face -->
+            <section class="timer-section">
+                <div class="timer-card animate-fade-in">
+                    <div class="stopwatch-face">
+                        <!-- SVG Circular Progress Ring -->
+                        <svg class="progress-ring" viewBox="0 0 300 300">
+                            <defs>
+                                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="var(--gradient-start)" />
+                                    <stop offset="100%" stop-color="var(--gradient-end)" />
+                                </linearGradient>
+                            </defs>
+                            <!-- Background Circle -->
+                            <circle class="progress-ring-bg" cx="150" cy="150" r="135" />
+                            <!-- Active Progress Circle -->
+                            <circle class="progress-ring-indicator" cx="150" cy="150" r="135" stroke="url(#ringGradient)" />
+                        </svg>
+                        
+                        <!-- Internal Display -->
+                        <div class="timer-display-container">
+                            <div class="lap-subtimer" id="lapSubtimer">00:00.00</div>
+                            <div class="main-timer" id="mainTimer">
+                                <span class="time-part" id="hours">00</span><span class="time-sep">:</span><span class="time-part" id="minutes">00</span><span class="time-sep">:</span><span class="time-part" id="seconds">00</span><span class="time-decimal">.</span><span class="time-part ms" id="milliseconds">00</span>
+                            </div>
+                            <div class="timer-status" id="timerStatus">READY</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Main Control Buttons -->
+                    <div class="controls-container">
+                        <button id="resetBtn" class="btn btn-secondary" disabled>
+                            <i class="fa-solid fa-rotate-left"></i>
+                            <span>Reset</span>
+                        </button>
+                        
+                        <button id="startPauseBtn" class="btn btn-primary btn-start">
+                            <i class="fa-solid fa-play play-icon"></i>
+                            <i class="fa-solid fa-pause pause-icon hidden"></i>
+                            <span id="startPauseText">Start</span>
+                        </button>
+                        
+                        <button id="lapBtn" class="btn btn-secondary" disabled>
+                            <i class="fa-solid fa-flag"></i>
+                            <span>Lap</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Right Panel: Laps & Stats -->
+            <section class="records-section">
+                <!-- Stats Dashboard Grid -->
+                <div class="stats-card animate-slide-up-1">
+                    <div class="stats-title">
+                        <i class="fa-solid fa-chart-simple"></i> Analytics
+                    </div>
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Total Laps</div>
+                            <div class="stat-val" id="statTotalLaps">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Average Lap</div>
+                            <div class="stat-val" id="statAvgLap">--:--.--</div>
+                        </div>
+                        <div class="stat-item highlight-fast">
+                            <div class="stat-label">Fastest Lap</div>
+                            <div class="stat-val" id="statFastestLap">--:--.--</div>
+                        </div>
+                        <div class="stat-item highlight-slow">
+                            <div class="stat-label">Slowest Lap</div>
+                            <div class="stat-val" id="statSlowestLap">--:--.--</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Laps History -->
+                <div class="laps-card animate-slide-up-2">
+                    <div class="laps-header">
+                        <div class="laps-title">
+                            <i class="fa-solid fa-list-ol"></i> Lap History
+                        </div>
+                        <div class="laps-actions">
+                            <button id="copyLapsBtn" class="icon-action-btn" title="Copy Laps" disabled aria-label="Copy Laps">
+                                <i class="fa-regular fa-copy"></i>
+                            </button>
+                            <button id="exportLapsBtn" class="icon-action-btn" title="Export as CSV" disabled aria-label="Export as CSV">
+                                <i class="fa-solid fa-file-export"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="laps-container" id="lapsContainer">
+                        <div class="no-laps" id="noLapsPlaceholder">
+                            <i class="fa-solid fa-stopwatch-20 placeholder-icon"></i>
+                            <p>No laps recorded yet</p>
+                            <p class="sub-placeholder">Press Lap while the stopwatch is running to record intervals.</p>
+                        </div>
+                        <ul class="laps-list hidden" id="lapsList">
+                            <!-- Dynamically populated lap items will go here -->
+                        </ul>
+                    </div>
+                </div>
+            </section>
+        </main>
+        
+
+    </div>
+    
+    <!-- Keyboard Shortcuts Modal -->
+    <div id="shortcutsModal" class="modal hidden">
+        <div class="modal-overlay"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Keyboard Shortcuts</h3>
+                <button class="close-modal-btn" id="closeModalBtn" aria-label="Close modal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="shortcut-row">
+                    <span class="key">Spacebar</span>
+                    <span class="action">Start / Pause Stopwatch</span>
+                </div>
+                <div class="shortcut-row">
+                    <span class="key">L</span>
+                    <span class="action">Record Lap Time</span>
+                </div>
+                <div class="shortcut-row">
+                    <span class="key">R</span>
+                    <span class="action">Reset Stopwatch</span>
+                </div>
+                <div class="shortcut-row">
+                    <span class="key">T</span>
+                    <span class="action">Cycle Themes</span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <p>Press <kbd>Esc</kbd> or click outside to close</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- JavaScript -->
+    <script src="app.js"></script>
+</body>
+</html>
